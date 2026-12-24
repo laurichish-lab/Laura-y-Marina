@@ -6,8 +6,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#008b8b">
-<link rel="icon" type="image/svg+xml" href="icono.svg">
-<link rel="apple-touch-icon" href="icono.svg">
+    <link rel="icon" type="image/svg+xml" href="icono.svg">
+    <link rel="apple-touch-icon" href="icono.svg">
+    <link rel="manifest" href="manifest.json">
+    <script src="https://onesignal.com" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "TU_ONESIGNAL_APP_ID"
+            });
+        });
+    </script>
     <title>Laura & Marina 🩵</title>
     <style>
         :root {
@@ -44,7 +54,8 @@
         .who-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
         .mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
         .mood-btn { background: var(--bg); border: 1px solid var(--primary-light); padding: 8px 4px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; color: var(--secondary); cursor: pointer; }
-        .notify-wa { display: none; margin-top: 10px; width: 100%; background: #25D366; color: white; border: none; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; text-decoration: none; }
+        .push-btn { display: none; margin-top: 10px; width: 100%; background: linear-gradient(135deg, #0077b6, #00b4d8); color: white; border: none; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; }
+        .push-btn:disabled { background: #adb5bd; cursor: not-allowed; }
         .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
         .cal-day-name { font-size: 0.72rem; font-weight: bold; color: var(--text-light); padding-bottom: 4px; }
@@ -106,7 +117,7 @@
         <div class="card">
             <h2>🌊 ¿Cómo estamos hoy?</h2>
             <div class="mood-status-box">
-                <div class="mood-person"><strong>Laura</strong><span id="mood-Laura">🥰 Feliz</span></div>
+                <div class="mood-person"><strong>Laura</strong><span id="mood-Laura">🥰 Súper feliz</span></div>
                 <div class="mood-person"><strong>Marina</strong><span id="mood-Marina">🩵 Con ganas de verte</span></div>
             </div>
             <div class="who-selector">
@@ -121,7 +132,8 @@
                 <button class="mood-btn" onclick="setMood('⚡ Con mil ganas de plan')">⚡ Con energía</button>
                 <button class="mood-btn" onclick="setMood('😴 Cansada / Modo manta')">😴 Cansada</button>
             </div>
-            <a id="wa-notify-btn" class="notify-wa" href="#" target="_blank">📲 Avisar por WhatsApp ahora</a>
+            <button id="push-notify-btn" class="push-btn" onclick="sendAppNotification()">🎭 Enviar aviso desde la app</button>
+            <button class="btn" style="width:100%; margin-top:8px; font-size:0.78rem;" onclick="enablePushForMe()">🔔 Activar notificaciones en este móvil</button>
         </div>
 
         <div class="card">
@@ -220,24 +232,24 @@
 </nav>
 <script>
 const START_DATE = new Date(2024, 8, 5, 0, 0, 0);
+const PUSH_ENDPOINT = "https://workers.dev";
 
 const WORDLE_WORDS = [
-    "PLAYA", "BESOS", "MARES", "VIAJE", "RISAS", "NOCHE", "CARTA", "MANTA", "DULCE", "BRISA",
-    "FELIZ", "JUEGO", "BAILE", "SOÑAR", "CIELO", "ARENA", "COSTA", "FUEGO", "MAGIA", "RITMO",
-    "TARDE", "LUNAS", "VERDE", "CORAL", "SUEÑO", "CALMA", "PLAZA", "LUCES", "BARCO", "OLAJE"
+    "ELPHA", "DRAMA", "COROS", "OPERA", "TELON", "PALCO", "BAILE", "RITMO", "VOCES", "TEMPO",
+    "PLAYA", "BESOS", "MARES", "VIAJE", "RISAS", "NOCHE", "MANTA", "DULCE", "BRISA", "CIELO"
 ];
 
 const DEFAULT_PLANS = [
-    { text: "🌅 Ver el atardecer con algo rico de picar", author: "Laura" },
-    { text: "🍕 Noche de pizza casera y maratón de pelis", author: "Marina" },
-    { text: "🍦 Paseo nocturno y helado favorito", author: "Laura" },
-    { text: "📸 Sesión de fotos improvisada en un sitio bonito", author: "Marina" },
-    { text: "🎲 Tarde de juegos de mesa con apuestas", author: "Laura" }
+    { text: "🎭 Noche de karaoke de Broadway (prohibido desafinar en Defying Gravity)", author: "Laura" },
+    { text: "🎬 Maratón de proshots: Hamilton + sofá + palomitas", author: "Marina" },
+    { text: "💃 Poner banda sonora de Mamma Mia! y bailar por el salón", author: "Laura" },
+    { text: "🎟️ Mirar entradas para el próximo musical y soñar con fila 3", author: "Marina" },
+    { text: "🌅 Ver el atardecer con algo rico de picar", author: "Laura" }
 ];
 
 const VOUCHERS_DATA = [
     { id: "v1", title: "🍦 Merienda o helado sorpresa", desc: "Invita Laura donde tú elijas sin rechistar.", cost: 50 },
-    { id: "v2", title: "🎬 Noche de peli y manta a tu elección", desc: "Tú eliges la peli y yo preparo las palomitas.", cost: 100 },
+    { id: "v2", title: "🎬 Noche de musical y manta a tu elección", desc: "Tú eliges el proshot y yo preparo las palomitas.", cost: 100 },
     { id: "v3", title: "💆‍♀️ Masaje relajante de 30 minutos", desc: "Sin prisas y sin mirar el móvil.", cost: 150 },
     { id: "v4", title: "🍝 Cena especial cocinada por mí", desc: "Menú a la carta elegido por Marina.", cost: 200 }
 ];
@@ -245,7 +257,7 @@ const VOUCHERS_DATA = [
 const LIKELY_DATA = [
     "¿Quién es más probable que se quede dormida viendo una peli?",
     "¿Quién tarda más en arreglarse antes de salir?",
-    "¿Quién es más probable que pida comida aunque haya dicho que no tiene hambre?",
+    "¿Quién arranca antes a cantar una canción de musical en mitad de la calle?",
     "¿Quién es más probable que llore con un vídeo de perritos?",
     "¿Quién es más probable que proponga un plan improvisado un domingo?",
     "¿Quién pierde las llaves, el móvil o el bolso más a menudo?",
@@ -254,7 +266,7 @@ const LIKELY_DATA = [
     "¿Quién es más probable que se ría en un momento súper serio?",
     "¿Quién tarda más en elegir qué ver en Netflix?",
     "¿Quién hace mejores regalos sorpresa?",
-    "¿Quién es más probable que adopte tres gatos sin avisar?",
+    "¿Quién se sabe más letras de Broadway de memoria?",
     "¿Quién tiene más alarmas puestas por la mañana para despertarse?",
     "¿Quién canta más fuerte cuando suena su canción favorita en el coche?",
     "¿Quién es más probable que se pierda incluso usando Google Maps?",
@@ -266,16 +278,16 @@ const LIKELY_DATA = [
 ];
 
 const QUIZ_DATA = [
-    { q: "¿Qué día empezamos nuestra historia?", options: ["5 de Septiembre de 2024", "15 de Agosto de 2024", "5 de Octubre de 2024"], correct: 0 },
-    { q: "¿Qué color no puede faltar en esta app?", options: ["Rosa pastel", "Azul turquesa", "Amarillo"], correct: 1 },
-    { q: "¿Quién es la mejor novia del mundo?", options: ["Marina", "Marina sin duda", "Todas las anteriores"], correct: 2 },
-    { q: "Si tuviéramos que escapar mañana mismo, ¿qué plan gana?", options: ["Playa y chiringuito", "Cabaña en la montaña", "Ciudad europea a patear"], correct: 0 },
-    { q: "¿Qué es lo que nunca falla para arreglar un mal día?", options: ["Un abrazo largo y comida rica", "Dormir 12 horas", "Ir de compras"], correct: 0 },
-    { q: "¿Cuál es el superpoder oficial de esta pareja?", options: ["Reírnos de cualquier tontería", "Teletransportarnos", "Leer la mente"], correct: 0 },
-    { q: "¿Qué vale más puntos en esta app?", options: ["El Wordle diario", "El Debate del día", "La Pregunta Express"], correct: 0 },
-    { q: "Un domingo por la tarde perfecto incluye...", options: ["Manta, peli y algo dulce", "Limpieza general", "Madrugar a las 7"], correct: 0 },
+    { q: "En Wicked, ¿qué canción cierra el Acto I poniendo los pelos de punta?", options: ["Defying Gravity", "Popular", "For Good"], correct: 0 },
+    { q: "En Hamilton, ¿qué le pide Aaron Burr a Alexander en The Room Where It Happens?", options: ["Estar dentro donde se decide todo", "Un billete a París", "Un duelo en Broadway"], correct: 0 },
+    { q: "En Six, ¿cuántas exesposas de Enrique VIII montan un concierto pop?", options: ["Seis", "Cuatro", "Ocho"], correct: 0 },
+    { q: "En Hadestown, ¿qué instrumento toca Orfeo?", options: ["Una lira", "Un violonchelo", "Un acordeón"], correct: 0 },
+    { q: "En Los Miserables, ¿qué número identifica a Jean Valjean?", options: ["24601", "19960", "05094"], correct: 0 },
+    { q: "¿Qué día se levantó nuestro telón oficial?", options: ["5 de Septiembre de 2024", "15 de Agosto de 2024", "5 de Octubre de 2024"], correct: 0 },
+    { q: "¿Qué color manda en el patio de butacas de esta app?", options: ["Azul turquesa", "Rosa pastel", "Amarillo"], correct: 0 },
     { q: "¿Cuántos puntos necesitas para desbloquear el primer vale?", options: ["50 puntos", "500 puntos", "1000 puntos"], correct: 0 },
-    { q: "¿Qué pasa si te rajas en la sección de Salseo?", options: ["Pierdes 20 puntos", "No pasa nada", "Ganas 10 puntos"], correct: 0 }
+    { q: "¿Qué pasa si te rajas en la sección de Salseo?", options: ["Pierdes 20 puntos", "No pasa nada", "Ganas 10 puntos"], correct: 0 },
+    { q: "¿En qué mes celebramos nuestro aniversario?", options: ["Septiembre", "Agosto", "Octubre"], correct: 0 }
 ];
 
 let points = parseInt(localStorage.getItem('lm_points') || '0');
@@ -303,10 +315,12 @@ function updateTimer() {
         document.getElementById('t-secs').innerText = Math.floor((diff / 1000) % 60);
     }
 }
-setInterval(updateTimer, 1000); updateTimer();
+setInterval(updateTimer, 1000);
+updateTimer();
 
 let activeWho = 'Laura';
 let moods = JSON.parse(localStorage.getItem('lm_moods')) || { Laura: '🥰 Súper feliz', Marina: '🩵 Con ganas de verte' };
+let pendingMoodMsg = "";
 
 function renderMoods() {
     document.getElementById('mood-Laura').innerText = moods.Laura;
@@ -320,270 +334,63 @@ function selectWho(name) {
     document.getElementById('btn-who-Marina').classList.toggle('selected', name === 'Marina');
 }
 
+async function enablePushForMe() {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.Notifications.requestPermission();
+        await OneSignal.login(activeWho.toLowerCase());
+        alert(`🔔 Notificaciones activadas para ${activeWho}`);
+    });
+}
+
 function setMood(moodText) {
     moods[activeWho] = moodText;
     localStorage.setItem('lm_moods', JSON.stringify(moods));
     renderMoods();
     const other = activeWho === 'Laura' ? 'Marina' : 'Laura';
-    const msg = encodeURIComponent(`🩵 Actualización en nuestra App: ${activeWho} ahora mismo se siente "${moodText}"`);
-    const waBtn = document.getElementById('wa-notify-btn');
-    waBtn.href = 'https://wa.me' + msg;
-    waBtn.innerText = `📲 Notificar a ${other} por WhatsApp`;
-    waBtn.style.display = 'block';
+    pendingMoodMsg = `${activeWho} ha actualizado su acto: "${moodText}"`;
+    const btn = document.getElementById('push-notify-btn');
+    btn.innerText = `🎭 Avisar a ${other} desde la app`;
+    btn.style.display = 'block';
 }
-let calDate = new Date();
-let selectedDateKey = null;
-let savedEvents = JSON.parse(localStorage.getItem('lm_events')) || {
-    "2024-9-5": ["🩵 ¡Empezamos a salir! (Laura & Marina)"]
-};
 
-function renderCalendar() {
-    const year = calDate.getFullYear(), month = calDate.getMonth();
-    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-    document.getElementById('cal-month-year').innerText = `${monthNames[month]} ${year}`;
-    const grid = document.getElementById('cal-grid');
-    grid.innerHTML = '';
-    ["L", "M", "X", "J", "V", "S", "D"].forEach(d => grid.innerHTML += `<div class="cal-day-name">${d}</div>`);
-    
-    let firstDay = new Date(year, month, 1).getDay();
-    firstDay = firstDay === 0 ? 6 : firstDay - 1;
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const today = new Date();
-    
-    for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="cal-day empty"></div>`;
-    for (let d = 1; d <= daysInMonth; d++) {
-        const key = `${year}-${month + 1}-${d}`;
-        const isToday = today.getDate() === d && today.getMonth() === month && today.getFullYear() === year;
-        const isAnniv = (month === 8 && d === 5 && year >= 2024);
-        const isMarinaBday = (month === 6 && d === 16);
-        const isLauraBday = (month === 5 && d === 12);
-        const isSpecial = isAnniv || isMarinaBday || isLauraBday;
-        const hasEvent = (savedEvents[key] && savedEvents[key].length > 0) || isSpecial;
-        
-        let classes = 'cal-day';
-        if (isToday) classes += ' today';
-        if (isSpecial) classes += ' anniversary';
-        else if (hasEvent) classes += ' has-event';
-        
-        let label = d;
-        if (isAnniv) label = '🩵';
-        else if (isMarinaBday || isLauraBday) label = '🎂';
-        
-        grid.innerHTML += `<div class="${classes}" onclick="selectDay('${key}', ${d}, '${monthNames[month]}', ${isAnniv}, ${isMarinaBday}, ${isLauraBday}, ${year})">${label}</div>`;
+async function sendAppNotification() {
+    const other = activeWho === 'Laura' ? 'Marina' : 'Laura';
+    const btn = document.getElementById('push-notify-btn');
+    btn.disabled = true;
+    try {
+        const res = await fetch(PUSH_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                targetUser: other.toLowerCase(),
+                title: "Laura & Marina 🎭",
+                message: pendingMoodMsg
+            })
+        });
+        btn.innerText = res.ok ? `✅ Aviso enviado a ${other}` : "⚠️ Revisa la conexión push";
+    } catch (e) {
+        btn.innerText = "⚠️ Configura PUSH_ENDPOINT primero";
     }
+    btn.disabled = false;
 }
-function changeMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
-
-function selectDay(key, day, monthName, isAnniv, isMarinaBday, isLauraBday, year) {
-    selectedDateKey = key;
-    document.getElementById('selected-date-label').innerText = `📅 ${day} de ${monthName} de ${year}`;
-    document.getElementById('event-form').style.display = 'flex';
-    renderDayEvents(isAnniv, isMarinaBday, isLauraBday, year);
-}
-
-function renderDayEvents(isAnniv = false, isMarinaBday = false, isLauraBday = false, year = 2026) {
-    const list = document.getElementById('day-events-list');
-    let events = [...(savedEvents[selectedDateKey] || [])];
-    if (isAnniv && year > 2024 && !events.some(e => e.includes('Aniversario'))) {
-        events.unshift(`🩵 ¡Nuestro Aniversario Nº ${year - 2024}!`);
-    }
-    if (isMarinaBday && !events.some(e => e.includes('Marina'))) {
-        events.unshift(`🎂 ¡Cumpleaños de Marina! (16/07/1996)`);
-    }
-    if (isLauraBday && !events.some(e => e.includes('Laura'))) {
-        events.unshift(`🎂 ¡Cumpleaños de Laura! (12/06/1993)`);
-    }
-    list.innerHTML = events.length === 0 ? 'Sin planes guardados este día.' : events.map(e => `<div style="padding:3px 0;">• ${e}</div>`).join('');
-}
-
-function addEvent() {
-    const input = document.getElementById('new-event-input');
-    const author = document.getElementById('event-author').value;
-    const text = input.value.trim();
-    if (!text || !selectedDateKey) return;
-    if (!savedEvents[selectedDateKey]) savedEvents[selectedDateKey] = [];
-    savedEvents[selectedDateKey].push(`${text} (${author})`);
-    localStorage.setItem('lm_events', JSON.stringify(savedEvents));
-    input.value = '';
-    renderDayEvents();
-    renderCalendar();
-}
-renderCalendar();
-
-let wheelPlans = JSON.parse(localStorage.getItem('lm_plans')) || DEFAULT_PLANS;
-function renderPlansPreview() {
-    const box = document.getElementById('plans-list-preview');
-    box.innerHTML = '<strong>Planes en la ruleta (' + wheelPlans.length + '):</strong><br>' + wheelPlans.map(p => `• ${p.text} <i>(${p.author})</i>`).join('<br>');
-}
-renderPlansPreview();
-
-function addWheelPlan() {
-    const input = document.getElementById('new-plan-input');
-    const author = document.getElementById('plan-author').value;
-    const text = input.value.trim();
-    if (!text) return;
-    wheelPlans.push({ text: text, author: author });
-    localStorage.setItem('lm_plans', JSON.stringify(wheelPlans));
-    input.value = '';
-    renderPlansPreview();
-    alert(`¡Plan añadido por ${author}!`);
-}
-
-function spinWheel() {
-    const display = document.getElementById('wheel-result');
-    let count = 0;
-    const interval = setInterval(() => {
-        const pick = wheelPlans[Math.floor(Math.random() * wheelPlans.length)];
-        display.innerHTML = `${pick.text}<span class="wheel-author">✨ Propuesto por ${pick.author}</span>`;
-        if (++count > 16) clearInterval(interval);
-    }, 75);
-}
-
-const TODAY_STR = new Date().toLocaleDateString('en-CA');
-const daySeed = Math.floor(Date.now() / 86400000);
-const TODAY_WORD = WORDLE_WORDS[(daySeed * 7) % WORDLE_WORDS.length];
-
-let wordleAttempts = [];
-let wordleDoneToday = localStorage.getItem('lm_wordle_date') === TODAY_STR;
-
-function initWordleBoard() {
-    const board = document.getElementById('wordle-board');
-    board.innerHTML = '';
-    for (let r = 0; r < 6; r++) {
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'wordle-row';
-        for (let c = 0; c < 5; c++) {
-            const cellDiv = document.createElement('div');
-            cellDiv.className = 'wordle-cell';
-            cellDiv.id = `wc-${r}-${c}`;
-            rowDiv.appendChild(cellDiv);
-        }
-        board.appendChild(rowDiv);
-    }
-    if (wordleDoneToday) {
-        document.getElementById('wordle-input-area').style.display = 'none';
-        document.getElementById('wordle-msg').innerText = '⏳ Ya jugasteis el Wordle de hoy. ¡Vuelve mañana para otra palabra!';
-    }
-}
-
-function submitWordle() {
-    if (wordleDoneToday) return;
-    const input = document.getElementById('wordle-guess');
-    const guess = input.value.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    if (guess.length !== 5) { alert("Escribe una palabra de 5 letras"); return; }
-    const row = wordleAttempts.length;
-    for (let i = 0; i < 5; i++) {
-        const cell = document.getElementById(`wc-${row}-${i}`);
-        cell.innerText = guess[i];
-        if (guess[i] === TODAY_WORD[i]) cell.classList.add('correct');
-        else if (TODAY_WORD.includes(guess[i])) cell.classList.add('present');
-        else cell.classList.add('absent');
-    }
-    wordleAttempts.push(guess);
-    input.value = '';
-    if (guess === TODAY_WORD) {
-        wordleDoneToday = true;
-        localStorage.setItem('lm_wordle_date', TODAY_STR);
-        document.getElementById('wordle-input-area').style.display = 'none';
-        document.getElementById('wordle-msg').innerText = '🎉 ¡ACERTASTE! +50 pts. Mañana habrá palabra nueva.';
-        addPoints(50);
-    } else if (wordleAttempts.length >= 6) {
-        wordleDoneToday = true;
-        localStorage.setItem('lm_wordle_date', TODAY_STR);
-        document.getElementById('wordle-input-area').style.display = 'none';
-        document.getElementById('wordle-msg').innerText = `😢 Agotado por hoy. Era: ${TODAY_WORD}. ¡Mañana más!`;
-    }
-}
-initWordleBoard();
-
-let likelyDoneToday = localStorage.getItem('lm_likely_date') === TODAY_STR;
-function renderLikely() {
-    const box = document.getElementById('likely-container');
-    box.innerHTML = '';
-    if (likelyDoneToday) {
-        box.innerHTML = '<p style="font-size:0.88rem; color:var(--primary); font-weight:600;">✅ Debate de hoy resuelto. ¡Mañana toca otro distinto!</p>';
-        return;
-    }
-    const qText = LIKELY_DATA[(daySeed * 13) % LIKELY_DATA.length];
-    const p = document.createElement('p');
-    p.style.fontWeight = '600';
-    p.style.marginBottom = '12px';
-    p.innerText = qText;
-
-    const btnGrid = document.createElement('div');
-    btnGrid.style.display = 'grid';
-    btnGrid.style.gridTemplateColumns = '1fr 1fr';
-    btnGrid.style.gap = '10px';
-
-    const b1 = document.createElement('button');
-    b1.className = 'btn';
-    b1.innerText = '🩵 Laura';
-    b1.onclick = () => voteLikely();
-
-    const b2 = document.createElement('button');
-    b2.className = 'btn';
-    b2.innerText = '🌊 Marina';
-    b2.onclick = () => voteLikely();
-
-    btnGrid.appendChild(b1);
-    btnGrid.appendChild(b2);
-    box.appendChild(p);
-    box.appendChild(btnGrid);
-}
-function voteLikely() {
-    likelyDoneToday = true;
-    localStorage.setItem('lm_likely_date', TODAY_STR);
-    addPoints(15);
-    renderLikely();
-}
-renderLikely();
-
-let quizDoneToday = localStorage.getItem('lm_quiz_date') === TODAY_STR;
-function renderQuiz() {
-    const container = document.getElementById('quiz-container');
-    if (quizDoneToday) {
-        container.innerHTML = '<p style="font-size:0.88rem; color:var(--primary); font-weight:600;">✅ Pregunta de hoy completada. ¡Vuelve mañana para otra!</p>';
-        return;
-    }
-    const q = QUIZ_DATA[(daySeed * 17) % QUIZ_DATA.length];
-    let html = `<p style="font-weight:600; margin-bottom:10px;">${q.q}</p>`;
-    q.options.forEach((opt, idx) => { html += `<button class="quiz-option" onclick="answerQuiz(this, ${idx}, ${q.correct})">${opt}</button>`; });
-    container.innerHTML = html;
-}
-function answerQuiz(btn, idx, correctIdx) {
-    const buttons = document.querySelectorAll('.quiz-option');
-    buttons.forEach(b => b.disabled = true);
-    quizDoneToday = true;
-    localStorage.setItem('lm_quiz_date', TODAY_STR);
-    if (idx === correctIdx) {
-        btn.classList.add('correct');
-        addPoints(20);
-    } else {
-        btn.classList.add('wrong');
-        buttons[correctIdx].classList.add('correct');
-    }
-    setTimeout(() => renderQuiz(), 1200);
-}
-renderQuiz();
-
-const SALSEO_DATA = {
     verdad: [
         "¿Qué fue lo primero que pensaste de mí la primera vez que nos vimos?",
         "Confiesa una manía mía que al principio te chocaba y ahora te hace gracia.",
-        "¿Cuál ha sido tu momento favorito juntas hasta hoy (y por qué)?",
+        "¿Cuál es el musical que verías diez veces seguidas conmigo?",
         "¿Hay algún plan que te mueras de ganas de hacer conmigo y aún no me has dicho?"
     ],
     reto: [
-        "Imita durante 15 segundos cómo me pongo cuando tengo hambre o sueño.",
+        "Canta 10 segundos dramáticos como si cerraras el Acto I en Broadway.",
         "Enséñame la foto más tonta que tengas mía en tu galería ahora mismo.",
-        "Mándame un audio ahora mismo cantando el estribillo de nuestra canción.",
+        "Imita durante 15 segundos cómo me pongo cuando tengo hambre o sueño.",
         "Tienes 10 segundos para hacerme reír sin tocarme."
     ],
     apuesta: [
         "Piedra, papel o tijera al mejor de 3: quien pierda prepara la próxima cena o merienda.",
         "Quien mire primero el móvil en los próximos 20 minutos paga el próximo café.",
-        "Concurso de aguantar la mirada sin reírse: quien parpadee o ría primero debe un masaje de 5 min.",
-        "Adivina qué canción estoy tarareando en 10 segundos o pierdes."
+        "Concurso de aguantar la mirada sin reírse: quien ría primero debe un masaje de 5 min.",
+        "Adivina qué canción de musical estoy tarareando en 10 segundos o pierdes."
     ]
 };
 
@@ -619,8 +426,8 @@ function resolveChallenge(completed) {
     }
     box.appendChild(msg);
 }
-
 let usedVouchers = JSON.parse(localStorage.getItem('lm_vouchers') || '[]');
+
 function renderVouchers() {
     const vList = document.getElementById('vouchers-list');
     vList.innerHTML = '';
@@ -670,8 +477,8 @@ function redeemVoucher(id, cost) {
         addPoints(-cost);
     }
 }
+
 renderVouchers();
 </script>
 </body>
 </html>
-
