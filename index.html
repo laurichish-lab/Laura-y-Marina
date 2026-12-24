@@ -34,11 +34,10 @@
         body { background-color: var(--bg); color: var(--text); padding-bottom: 85px; min-height: 100vh; }
         header { background: linear-gradient(135deg, #0077b6, #00b4d8, #48cae4); color: white; padding: 20px 20px 18px; text-align: center; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; box-shadow: 0 4px 15px rgba(0, 139, 139, 0.25); }
         header h1 { font-size: 1.45rem; margin-bottom: 6px; letter-spacing: 0.5px; }
-        .points-badge { display: inline-block; background: rgba(255,255,255,0.22); backdrop-filter: blur(4px); padding: 5px 15px; border-radius: 20px; font-weight: 700; font-size: 0.88rem; }
+        .points-badge { display: inline-block; background: rgba(255,255,255,0.22); padding: 5px 15px; border-radius: 20px; font-weight: 700; font-size: 0.88rem; }
         .container { padding: 16px; max-width: 500px; margin: 0 auto; }
-        .section { display: none; animation: fadeIn 0.25s ease; }
+        .section { display: none; }
         .section.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0, 119, 182, 0.06); border: 1px solid rgba(0, 180, 216, 0.12); }
         h2 { font-size: 1.1rem; color: var(--secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
         .timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
@@ -55,7 +54,6 @@
         .mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
         .mood-btn { background: var(--bg); border: 1px solid var(--primary-light); padding: 8px 4px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; color: var(--secondary); cursor: pointer; }
         .push-btn { display: none; margin-top: 10px; width: 100%; background: linear-gradient(135deg, #0077b6, #00b4d8); color: white; border: none; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; }
-        .push-btn:disabled { background: #adb5bd; cursor: not-allowed; }
         .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
         .cal-day-name { font-size: 0.72rem; font-weight: bold; color: var(--text-light); padding-bottom: 4px; }
@@ -95,14 +93,11 @@
     </style>
 </head>
 <body>
-
 <header>
     <h1>Laura & Marina 🩵</h1>
     <div class="points-badge">🏆 Puntos acumulados: <span id="user-points">0</span> pts</div>
 </header>
-
 <div class="container">
-
     <div id="sec-home" class="section active">
         <div class="card">
             <h2>⏳ Juntas desde el 05/09/2024</h2>
@@ -113,7 +108,6 @@
                 <div class="timer-box"><span class="timer-num" id="t-secs">0</span><span class="timer-label">Seg</span></div>
             </div>
         </div>
-
         <div class="card">
             <h2>🌊 ¿Cómo estamos hoy?</h2>
             <div class="mood-status-box">
@@ -121,26 +115,25 @@
                 <div class="mood-person"><strong>Marina</strong><span id="mood-Marina">🩵 Con ganas de verte</span></div>
             </div>
             <div class="who-selector">
-                <button class="who-btn selected" id="btn-who-Laura" onclick="selectWho('Laura')">Soy Laura</button>
-                <button class="who-btn" id="btn-who-Marina" onclick="selectWho('Marina')">Soy Marina</button>
+                <button type="button" class="who-btn selected" id="btn-who-Laura" onclick="selectWho('Laura')">Soy Laura</button>
+                <button type="button" class="who-btn" id="btn-who-Marina" onclick="selectWho('Marina')">Soy Marina</button>
             </div>
             <div class="mood-grid">
-                <button class="mood-btn" onclick="setMood('🥰 Súper feliz')">🥰 Feliz</button>
-                <button class="mood-btn" onclick="setMood('🥺 Echándote de menos')">🥺 Te echo de menos</button>
-                <button class="mood-btn" onclick="setMood('🫂 Necesito mimos')">🫂 Mimos</button>
-                <button class="mood-btn" onclick="setMood('🤯 Un poco agobiada')">🤯 Agobiada</button>
-                <button class="mood-btn" onclick="setMood('⚡ Con mil ganas de plan')">⚡ Con energía</button>
-                <button class="mood-btn" onclick="setMood('😴 Cansada / Modo manta')">😴 Cansada</button>
+                <button type="button" class="mood-btn" onclick="setMood('🥰 Súper feliz')">🥰 Feliz</button>
+                <button type="button" class="mood-btn" onclick="setMood('🥺 Echándote de menos')">🥺 Te echo de menos</button>
+                <button type="button" class="mood-btn" onclick="setMood('🫂 Necesito mimos')">🫂 Mimos</button>
+                <button type="button" class="mood-btn" onclick="setMood('🤯 Un poco agobiada')">🤯 Agobiada</button>
+                <button type="button" class="mood-btn" onclick="setMood('⚡ Con mil ganas de plan')">⚡ Con energía</button>
+                <button type="button" class="mood-btn" onclick="setMood('😴 Cansada / Modo manta')">😴 Cansada</button>
             </div>
-            <button id="push-notify-btn" class="push-btn" onclick="sendAppNotification()">🎭 Enviar aviso desde la app</button>
-            <button class="btn" style="width:100%; margin-top:8px; font-size:0.78rem;" onclick="enablePushForMe()">🔔 Activar notificaciones en este móvil</button>
+            <button type="button" id="push-notify-btn" class="push-btn" onclick="sendAppNotification()">🎭 Enviar aviso desde la app</button>
+            <button type="button" class="btn" style="width:100%; margin-top:8px; font-size:0.78rem;" onclick="enablePushForMe()">🔔 Activar notificaciones en este móvil</button>
         </div>
-
         <div class="card">
             <div class="cal-header">
-                <button class="btn" style="padding:6px 12px;" onclick="changeMonth(-1)">◀</button>
+                <button type="button" class="btn" style="padding:6px 12px;" onclick="changeMonth(-1)">◀</button>
                 <h2 id="cal-month-year" style="margin:0;">Mes Año</h2>
-                <button class="btn" style="padding:6px 12px;" onclick="changeMonth(1)">▶</button>
+                <button type="button" class="btn" style="padding:6px 12px;" onclick="changeMonth(1)">▶</button>
             </div>
             <div class="cal-grid" id="cal-grid"></div>
             <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--primary-light);">
@@ -149,25 +142,24 @@
                 <div class="event-form" id="event-form" style="display:none;">
                     <select id="event-author"><option value="Laura">Laura</option><option value="Marina">Marina</option></select>
                     <input type="text" id="new-event-input" placeholder="Cita, viaje o recuerdo...">
-                    <button class="btn" onclick="addEvent()">+</button>
+                    <button type="button" class="btn" onclick="addEvent()">+</button>
                 </div>
             </div>
         </div>
     </div>
-
     <div id="sec-wheel" class="section">
         <div class="card">
             <h2>🎡 Ruleta de Citas</h2>
             <p style="font-size:0.85rem; color:var(--text-light);">Gira la ruleta y deja que el destino elija plan (y quién lo propuso).</p>
             <div class="wheel-display" id="wheel-result">🎲 Pulsa el botón para girar</div>
-            <button class="btn" style="width:100%; padding:13px; font-size:0.98rem;" onclick="spinWheel()">✨ Girar la ruleta</button>
+            <button type="button" class="btn" style="width:100%; padding:13px; font-size:0.98rem;" onclick="spinWheel()">✨ Girar la ruleta</button>
         </div>
         <div class="card">
             <h2>➕ Añadir nuevo plan a la ruleta</h2>
             <div class="event-form">
                 <select id="plan-author"><option value="Laura">Propone Laura</option><option value="Marina">Propone Marina</option></select>
                 <input type="text" id="new-plan-input" placeholder="Ej: Picnic viendo el atardecer...">
-                <button class="btn" onclick="addWheelPlan()">Guardar</button>
+                <button type="button" class="btn" onclick="addWheelPlan()">Guardar</button>
             </div>
             <div id="plans-list-preview" style="margin-top:14px; font-size:0.83rem; color:var(--text-light);"></div>
         </div>
@@ -180,55 +172,49 @@
             <div id="wordle-msg" style="text-align:center; font-weight:bold; font-size:0.88rem; margin-top:8px; color:var(--secondary);"></div>
             <div class="wordle-controls" id="wordle-input-area">
                 <input type="text" id="wordle-guess" maxlength="5" placeholder="5 LETRAS">
-                <button class="btn" onclick="submitWordle()">Probar</button>
+                <button type="button" class="btn" onclick="submitWordle()">Probar</button>
             </div>
         </div>
-
         <div class="card">
             <h2>👀 Debate del Día (+15 pts)</h2>
             <p style="font-size:0.82rem; color:var(--text-light); margin-bottom:10px;">Un dilema distinto cada día para decidir entre las dos.</p>
             <div id="likely-container"></div>
         </div>
-
         <div class="card">
             <h2>🧠 Pregunta Express Diaria (+20 pts)</h2>
             <div id="quiz-container"></div>
         </div>
     </div>
-
     <div id="sec-challenges" class="section">
         <div class="card">
             <h2>🌶️ Verdad, Reto o Apuesta</h2>
             <p style="font-size:0.85rem; color:var(--text-light); margin-bottom:12px;">Elige categoría y que salga lo que toque. Si te rajas, pierdes 20 puntos.</p>
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px;">
-                <button class="btn" onclick="drawChallenge('verdad')">🗣️ Verdad</button>
-                <button class="btn" onclick="drawChallenge('reto')">⚡ Reto</button>
-                <button class="btn" onclick="drawChallenge('apuesta')">🎲 Apuesta</button>
+                <button type="button" class="btn" onclick="drawChallenge('verdad')">🗣️ Verdad</button>
+                <button type="button" class="btn" onclick="drawChallenge('reto')">⚡ Reto</button>
+                <button type="button" class="btn" onclick="drawChallenge('apuesta')">🎲 Apuesta</button>
             </div>
             <div class="wheel-display" id="challenge-box" style="min-height:110px; display:flex; align-items:center; justify-content:center; flex-direction:column;">
                 <span>Pulsa un botón arriba para empezar el salseo</span>
             </div>
             <div id="challenge-actions" style="display:none; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
-                <button class="btn" style="background:#00a896;" onclick="resolveChallenge(true)">✅ ¡Hecho! (+10 pts)</button>
-                <button class="btn" style="background:#e63946;" onclick="resolveChallenge(false)">🐔 Me rajo (-20 pts)</button>
+                <button type="button" class="btn" style="background:#00a896;" onclick="resolveChallenge(true)">✅ ¡Hecho! (+10 pts)</button>
+                <button type="button" class="btn" style="background:#e63946;" onclick="resolveChallenge(false)">🐔 Me rajo (-20 pts)</button>
             </div>
         </div>
     </div>
-
     <div id="sec-vouchers" class="section">
         <h2>🎟️ Vales Desbloqueables</h2>
         <p style="font-size:0.85rem; color:var(--text-light); margin-bottom:14px;">Gana puntos en los retos diarios para abrir el candado y canjear premios.</p>
         <div id="vouchers-list"></div>
     </div>
-
 </div>
-
 <nav>
-    <button class="nav-item active" onclick="switchTab('home', this)"><span class="icon">🌊</span>Inicio</button>
-    <button class="nav-item" onclick="switchTab('wheel', this)"><span class="icon">🎡</span>Ruleta</button>
-    <button class="nav-item" onclick="switchTab('games', this)"><span class="icon">🎮</span>Diarios</button>
-    <button class="nav-item" onclick="switchTab('challenges', this)"><span class="icon">🌶️</span>Salseo</button>
-    <button class="nav-item" onclick="switchTab('vouchers', this)"><span class="icon">🎟️</span>Vales</button>
+    <button type="button" class="nav-item active" onclick="switchTab('home', this)"><span class="icon">🌊</span>Inicio</button>
+    <button type="button" class="nav-item" onclick="switchTab('wheel', this)"><span class="icon">🎡</span>Ruleta</button>
+    <button type="button" class="nav-item" onclick="switchTab('games', this)"><span class="icon">🎮</span>Diarios</button>
+    <button type="button" class="nav-item" onclick="switchTab('challenges', this)"><span class="icon">🌶️</span>Salseo</button>
+    <button type="button" class="nav-item" onclick="switchTab('vouchers', this)"><span class="icon">🎟️</span>Vales</button>
 </nav>
 <script>
 const START_DATE = new Date(2024, 8, 5, 0, 0, 0);
@@ -289,11 +275,10 @@ const QUIZ_DATA = [
     { q: "¿Qué pasa si te rajas en la sección de Salseo?", options: ["Pierdes 20 puntos", "No pasa nada", "Ganas 10 puntos"], correct: 0 },
     { q: "¿En qué mes celebramos nuestro aniversario?", options: ["Septiembre", "Agosto", "Octubre"], correct: 0 }
 ];
-
-let points = parseInt(localStorage.getItem('lm_points') || '0');
+let points = parseInt(localStorage.getItem('lm_points') || '0', 10);
 function addPoints(amount) {
     points += amount;
-    localStorage.setItem('lm_points', points);
+    localStorage.setItem('lm_points', String(points));
     document.getElementById('user-points').innerText = points;
     renderVouchers();
 }
@@ -319,7 +304,7 @@ setInterval(updateTimer, 1000);
 updateTimer();
 
 let activeWho = 'Laura';
-let moods = JSON.parse(localStorage.getItem('lm_moods')) || { Laura: '🥰 Súper feliz', Marina: '🩵 Con ganas de verte' };
+let moods = JSON.parse(localStorage.getItem('lm_moods') || '{"Laura":"🥰 Súper feliz","Marina":"🩵 Con ganas de verte"}');
 let pendingMoodMsg = "";
 
 function renderMoods() {
@@ -374,6 +359,225 @@ async function sendAppNotification() {
     }
     btn.disabled = false;
 }
+let calDate = new Date();
+let selectedDateKey = null;
+let savedEvents = JSON.parse(localStorage.getItem('lm_events') || '{"2024-9-5":["🩵 ¡Empezamos a salir! (Laura & Marina)"]}');
+
+function renderCalendar() {
+    const year = calDate.getFullYear(), month = calDate.getMonth();
+    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    document.getElementById('cal-month-year').innerText = `${monthNames[month]} ${year}`;
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = '';
+    ["L", "M", "X", "J", "V", "S", "D"].forEach(d => grid.innerHTML += `<div class="cal-day-name">${d}</div>`);
+    let firstDay = new Date(year, month, 1).getDay();
+    firstDay = firstDay === 0 ? 6 : firstDay - 1;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    for (let i = 0; i < firstDay; i++) grid.innerHTML += '<div class="cal-day empty"></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${month + 1}-${d}`;
+        const isToday = today.getDate() === d && today.getMonth() === month && today.getFullYear() === year;
+        const isAnniv = (month === 8 && d === 5 && year >= 2024);
+        const isMarinaBday = (month === 6 && d === 16);
+        const isLauraBday = (month === 5 && d === 12);
+        const isSpecial = isAnniv || isMarinaBday || isLauraBday;
+        const hasEvent = (savedEvents[key] && savedEvents[key].length > 0) || isSpecial;
+        let classes = 'cal-day';
+        if (isToday) classes += ' today';
+        if (isSpecial) classes += ' anniversary';
+        else if (hasEvent) classes += ' has-event';
+        let label = d;
+        if (isAnniv) label = '🩵';
+        else if (isMarinaBday || isLauraBday) label = '🎂';
+        grid.innerHTML += `<div class="${classes}" onclick="selectDay('${key}', ${d}, '${monthNames[month]}', ${isAnniv}, ${isMarinaBday}, ${isLauraBday}, ${year})">${label}</div>`;
+    }
+}
+function changeMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
+
+function selectDay(key, day, monthName, isAnniv, isMarinaBday, isLauraBday, year) {
+    selectedDateKey = key;
+    document.getElementById('selected-date-label').innerText = `📅 ${day} de ${monthName} de ${year}`;
+    document.getElementById('event-form').style.display = 'flex';
+    renderDayEvents(isAnniv, isMarinaBday, isLauraBday, year);
+}
+
+function renderDayEvents(isAnniv = false, isMarinaBday = false, isLauraBday = false, year = 2026) {
+    const list = document.getElementById('day-events-list');
+    let events = [...(savedEvents[selectedDateKey] || [])];
+    if (isAnniv && year > 2024 && !events.some(e => e.includes('Aniversario'))) {
+        events.unshift(`🩵 ¡Nuestro Aniversario Nº ${year - 2024}!`);
+    }
+    if (isMarinaBday && !events.some(e => e.includes('Marina'))) {
+        events.unshift('🎂 ¡Cumpleaños de Marina! (16/07/1996)');
+    }
+    if (isLauraBday && !events.some(e => e.includes('Laura'))) {
+        events.unshift('🎂 ¡Cumpleaños de Laura! (12/06/1993)');
+    }
+    list.innerHTML = events.length === 0 ? 'Sin planes guardados este día.' : events.map(e => `<div style="padding:3px 0;">• ${e}</div>`).join('');
+}
+
+function addEvent() {
+    const input = document.getElementById('new-event-input');
+    const author = document.getElementById('event-author').value;
+    const text = input.value.trim();
+    if (!text || !selectedDateKey) return;
+    if (!savedEvents[selectedDateKey]) savedEvents[selectedDateKey] = [];
+    savedEvents[selectedDateKey].push(`${text} (${author})`);
+    localStorage.setItem('lm_events', JSON.stringify(savedEvents));
+    input.value = '';
+    renderDayEvents();
+    renderCalendar();
+}
+renderCalendar();
+
+let wheelPlans = JSON.parse(localStorage.getItem('lm_plans') || 'null') || DEFAULT_PLANS;
+function renderPlansPreview() {
+    const box = document.getElementById('plans-list-preview');
+    box.innerHTML = '<strong>Planes en la ruleta (' + wheelPlans.length + '):</strong><br>' + wheelPlans.map(p => `• ${p.text} <i>(${p.author})</i>`).join('<br>');
+}
+renderPlansPreview();
+
+function addWheelPlan() {
+    const input = document.getElementById('new-plan-input');
+    const author = document.getElementById('plan-author').value;
+    const text = input.value.trim();
+    if (!text) return;
+    wheelPlans.push({ text: text, author: author });
+    localStorage.setItem('lm_plans', JSON.stringify(wheelPlans));
+    input.value = '';
+    renderPlansPreview();
+    alert(`¡Plan añadido por ${author}!`);
+}
+
+function spinWheel() {
+    const display = document.getElementById('wheel-result');
+    let count = 0;
+    const interval = setInterval(() => {
+        const pick = wheelPlans[Math.floor(Math.random() * wheelPlans.length)];
+        display.innerHTML = `${pick.text}<span class="wheel-author">✨ Propuesto por ${pick.author}</span>`;
+        if (++count > 16) clearInterval(interval);
+    }, 75);
+}
+const TODAY_STR = new Date().toLocaleDateString('en-CA');
+const daySeed = Math.floor(Date.now() / 86400000);
+const TODAY_WORD = WORDLE_WORDS[(daySeed * 7) % WORDLE_WORDS.length];
+let wordleAttempts = [];
+let wordleDoneToday = localStorage.getItem('lm_wordle_date') === TODAY_STR;
+
+function initWordleBoard() {
+    const board = document.getElementById('wordle-board');
+    board.innerHTML = '';
+    for (let r = 0; r < 6; r++) {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'wordle-row';
+        for (let c = 0; c < 5; c++) {
+            const cellDiv = document.createElement('div');
+            cellDiv.className = 'wordle-cell';
+            cellDiv.id = `wc-${r}-${c}`;
+            rowDiv.appendChild(cellDiv);
+        }
+        board.appendChild(rowDiv);
+    }
+    if (wordleDoneToday) {
+        document.getElementById('wordle-input-area').style.display = 'none';
+        document.getElementById('wordle-msg').innerText = '⏳ Ya jugasteis el Wordle de hoy. ¡Vuelve mañana!';
+    }
+}
+
+function submitWordle() {
+    if (wordleDoneToday) return;
+    const input = document.getElementById('wordle-guess');
+    const guess = input.value.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (guess.length !== 5) { alert("Escribe una palabra de 5 letras"); return; }
+    const row = wordleAttempts.length;
+    for (let i = 0; i < 5; i++) {
+        const cell = document.getElementById(`wc-${row}-${i}`);
+        cell.innerText = guess[i];
+        if (guess[i] === TODAY_WORD[i]) cell.classList.add('correct');
+        else if (TODAY_WORD.includes(guess[i])) cell.classList.add('present');
+        else cell.classList.add('absent');
+    }
+    wordleAttempts.push(guess);
+    input.value = '';
+    if (guess === TODAY_WORD) {
+        wordleDoneToday = true;
+        localStorage.setItem('lm_wordle_date', TODAY_STR);
+        document.getElementById('wordle-input-area').style.display = 'none';
+        document.getElementById('wordle-msg').innerText = '🎉 ¡ACERTASTE! +50 pts. Mañana habrá palabra nueva.';
+        addPoints(50);
+    } else if (wordleAttempts.length >= 6) {
+        wordleDoneToday = true;
+        localStorage.setItem('lm_wordle_date', TODAY_STR);
+        document.getElementById('wordle-input-area').style.display = 'none';
+        document.getElementById('wordle-msg').innerText = `😢 Agotado por hoy. Era: ${TODAY_WORD}. ¡Mañana más!`;
+    }
+}
+initWordleBoard();
+
+let likelyDoneToday = localStorage.getItem('lm_likely_date') === TODAY_STR;
+function renderLikely() {
+    const box = document.getElementById('likely-container');
+    box.innerHTML = '';
+    if (likelyDoneToday) {
+        box.innerHTML = '<p style="font-size:0.88rem; color:var(--primary); font-weight:600;">✅ Debate de hoy resuelto. ¡Mañana toca otro distinto!</p>';
+        return;
+    }
+    const p = document.createElement('p');
+    p.style.fontWeight = '600';
+    p.style.marginBottom = '12px';
+    p.innerText = LIKELY_DATA[(daySeed * 13) % LIKELY_DATA.length];
+    const btnGrid = document.createElement('div');
+    btnGrid.style.display = 'grid';
+    btnGrid.style.gridTemplateColumns = '1fr 1fr';
+    btnGrid.style.gap = '10px';
+    ['🩵 Laura', '🌊 Marina'].forEach(label => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn';
+        b.innerText = label;
+        b.onclick = () => {
+            likelyDoneToday = true;
+            localStorage.setItem('lm_likely_date', TODAY_STR);
+            addPoints(15);
+            renderLikely();
+        };
+        btnGrid.appendChild(b);
+    });
+    box.appendChild(p);
+    box.appendChild(btnGrid);
+}
+renderLikely();
+
+let quizDoneToday = localStorage.getItem('lm_quiz_date') === TODAY_STR;
+function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    if (quizDoneToday) {
+        container.innerHTML = '<p style="font-size:0.88rem; color:var(--primary); font-weight:600;">✅ Pregunta de hoy completada. ¡Vuelve mañana para otra!</p>';
+        return;
+    }
+    const q = QUIZ_DATA[(daySeed * 17) % QUIZ_DATA.length];
+    let html = `<p style="font-weight:600; margin-bottom:10px;">${q.q}</p>`;
+    q.options.forEach((opt, idx) => { html += `<button type="button" class="quiz-option" onclick="answerQuiz(this, ${idx}, ${q.correct})">${opt}</button>`; });
+    container.innerHTML = html;
+}
+function answerQuiz(btn, idx, correctIdx) {
+    const buttons = document.querySelectorAll('.quiz-option');
+    buttons.forEach(b => b.disabled = true);
+    quizDoneToday = true;
+    localStorage.setItem('lm_quiz_date', TODAY_STR);
+    if (idx === correctIdx) {
+        btn.classList.add('correct');
+        addPoints(20);
+    } else {
+        btn.classList.add('wrong');
+        buttons[correctIdx].classList.add('correct');
+    }
+    setTimeout(() => renderQuiz(), 1200);
+}
+renderQuiz();
+
+const SALSEO_DATA = {
     verdad: [
         "¿Qué fue lo primero que pensaste de mí la primera vez que nos vimos?",
         "Confiesa una manía mía que al principio te chocaba y ahora te hace gracia.",
@@ -426,8 +630,8 @@ function resolveChallenge(completed) {
     }
     box.appendChild(msg);
 }
-let usedVouchers = JSON.parse(localStorage.getItem('lm_vouchers') || '[]');
 
+let usedVouchers = JSON.parse(localStorage.getItem('lm_vouchers') || '[]');
 function renderVouchers() {
     const vList = document.getElementById('vouchers-list');
     vList.innerHTML = '';
@@ -437,33 +641,26 @@ function renderVouchers() {
         let btnText = `🔒 ${v.cost} pts`;
         if (isUsed) btnText = 'Canjeado ✓';
         else if (isUnlocked) btnText = 'Canjear';
-
         const card = document.createElement('div');
         card.className = `voucher ${isUsed ? 'used' : (isUnlocked ? '' : 'locked')}`;
-
         const info = document.createElement('div');
         info.className = 'voucher-info';
-
         const title = document.createElement('h3');
         title.innerText = (isUnlocked || isUsed) ? v.title : '🔒 Vale Secreto';
-
         const desc = document.createElement('p');
         desc.innerText = (isUnlocked || isUsed) ? v.desc : 'Consigue puntos jugando juntas para abrirlo';
-
         const cost = document.createElement('span');
         cost.className = 'cost-tag';
         cost.innerText = `Requiere ${v.cost} pts`;
-
         info.appendChild(title);
         info.appendChild(desc);
         info.appendChild(cost);
-
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'btn';
         btn.innerText = btnText;
         btn.disabled = (!isUnlocked || isUsed);
         btn.onclick = () => redeemVoucher(v.id, v.cost);
-
         card.appendChild(info);
         card.appendChild(btn);
         vList.appendChild(card);
@@ -477,7 +674,6 @@ function redeemVoucher(id, cost) {
         addPoints(-cost);
     }
 }
-
 renderVouchers();
 </script>
 </body>
