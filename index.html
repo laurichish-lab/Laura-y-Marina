@@ -217,6 +217,9 @@
     <button type="button" class="nav-item" onclick="switchTab('vouchers', this)"><span class="icon">🎟️</span>Vales</button>
 </nav>
 <script>
+window.onerror = function(msg, url, line) {
+    alert("Error en línea " + line + ": " + msg);
+};    
 const START_DATE = new Date(2024, 8, 5, 0, 0, 0);
 const PUSH_ENDPOINT = laura-y-marina.laurichish.workers.dev;
 
